@@ -1,0 +1,315 @@
+{
+	"_readme": [
+		"Everything said, read or tracked in the mission. Plain text: edit it, then re-run Tools/build_content.ps1 -Parts audio to voice changed lines.",
+		"Facts are words the game remembers (e.g. has_ledger). 'needs' = all must be true, 'not' = none may be true, 'set' = become true.",
+		"'+coins:50' in a 'set' list adds to a counter; '+coins:-50' takes away. 'cost' on an option hides it unless the player has that many coins."
+	],
+
+	"mission": {
+		"title": "High Tide at Hask Manor",
+		"intro": "Magistrate Hask is selling the harbour quarter to the press gangs. Tonight he is hosting a party. Make sure it is his last."
+	},
+
+	"speakers": {
+		"mara": { "name": "Mara", "voice": "Zira", "pitch": "-12%", "rate": "0%" },
+		"quill": { "name": "Mother Quill", "voice": "Zira", "pitch": "-30%", "rate": "-18%" },
+		"odd": { "name": "Odd the Barkeep", "voice": "Mark", "pitch": "-10%", "rate": "-4%" },
+		"pell": { "name": "Lord Pell", "voice": "Mark", "pitch": "+14%", "rate": "-22%" },
+		"tobias": { "name": "Tobias", "voice": "Mark", "pitch": "+8%", "rate": "+4%" },
+		"wren": { "name": "Captain Wren", "voice": "Zira", "pitch": "-4%", "rate": "+4%" },
+		"hask": { "name": "Magistrate Hask", "voice": "David", "pitch": "-14%", "rate": "-8%" },
+		"steward": { "name": "Steward", "voice": "David", "pitch": "+14%", "rate": "0%" },
+		"lady": { "name": "Lady Ashgrove", "voice": "Zira", "pitch": "+12%", "rate": "-4%" },
+		"guest": { "name": "Guest", "voice": "Mark", "pitch": "0%", "rate": "0%" },
+		"guard_a": { "name": "Watchman", "voice": "David", "pitch": "0%", "rate": "+6%" },
+		"guard_b": { "name": "Watchman", "voice": "Mark", "pitch": "-18%", "rate": "+4%" }
+	},
+
+	"objectives": [
+		{ "id": "briefing", "text": "Talk to Mara at the boat", "done": ["briefed"] },
+		{ "id": "enter", "text": "Find a way into Hask Manor", "needs": ["briefed"], "done": ["in_manor", "hask_dealt"] },
+		{ "id": "hask", "text": "Deal with Magistrate Hask", "needs": ["briefed"], "done": ["hask_dealt"] },
+		{ "id": "leave", "text": "Return to Mara's boat", "needs": ["hask_dealt"], "done": ["mission_complete"] },
+		{ "id": "ledger", "text": "Expose him: find proof of Hask's crimes", "needs": ["knows_ledger"], "not": ["has_ledger"], "done": ["has_ledger"], "closed": ["hask_dealt"], "optional": true },
+		{ "id": "wren", "text": "Expose him: give the ledger to Captain Wren in the manor library", "needs": ["has_ledger"], "done": ["hask_exposed"], "closed": ["hask_dealt"], "optional": true },
+		{ "id": "poison", "text": "Poison him: spike the wine in the manor's drawing room", "needs": ["item_poison"], "done": ["wine_poisoned"], "closed": ["hask_dealt"], "optional": true },
+		{ "id": "chandelier", "text": "Crush him: release the chandelier winch on the manor gallery", "needs": ["knows_winch"], "done": ["chandelier_dropped"], "closed": ["hask_dealt"], "optional": true },
+		{ "id": "tobias", "text": "Free Tobias from the watchhouse cells", "needs": ["knows_tobias"], "done": ["tobias_freed"], "optional": true },
+		{ "id": "lens", "text": "Recover Mother Quill's lens from the smugglers' warehouse", "needs": ["knows_lens"], "done": ["item_lens", "lens_returned"], "optional": true },
+		{ "id": "lens_return", "text": "Bring the lens to Mother Quill at the apothecary", "needs": ["item_lens", "knows_lens"], "done": ["lens_returned"], "optional": true },
+		{ "id": "tidestones", "text": "Find the three tidestones", "needs": ["knows_tidestones"], "done": ["all_tidestones"], "optional": true }
+	],
+
+	"notes": {
+		"wanted": { "title": "Watch notice", "text": "WANTED for murder and treason: the assassin known as the Nightveil. Seen near the docks. Watchmen are to attack on sight. By order of Magistrate Hask.", "set": [] },
+		"sewer": { "title": "Smuggler's map", "text": "Old storm tunnel runs under the whole south side, dock to Hask's wine cellar. Hask had it walled off but the brick's fallen in. You have to go through on your belly.", "set": ["knows_sewer"] },
+		"winch": { "title": "Letter from the carpenter", "text": "Your Honour, I repeat my warning. The chandelier in your great hall hangs from a single worn winch on the gallery. One careless hand on that lever and it will come down on whoever stands beneath. You do insist on giving your toasts there.", "set": ["knows_winch"] },
+		"schedule": { "title": "Orders to the household", "text": "His Honour works in the study upstairs, walks down to toast his guests beneath the chandelier, then takes a glass of red alone in the drawing room. No other hand is to touch his decanter. This repeats all evening.", "set": ["knows_wine"] },
+		"safe": { "title": "Hask's diary", "text": "I have set the study safe to the date I bought this house: the fourth of the ninth, year sixty one. Four, nine, six, one. No thief reads a man's diary. The ledger stays locked in there until the gangs have paid me.", "set": ["safe_code", "knows_ledger"] },
+		"roof": { "title": "Roofer's bill", "text": "To Magistrate Hask: for the front balcony door, the lock is still broken. Any fool on the townhouse roof with a running jump and a devil's luck could walk straight in.", "set": ["knows_roof"] },
+		"tide": { "title": "Page from a drowned man's journal", "text": "Three tidestones washed up after the storm. One went to the smugglers, one the watch locked up, and one Hask keeps by his bed. They sing to me. They would make a sorcerer of anyone who held all three.", "set": ["knows_tidestones"] }
+	},
+
+	"barks": {
+		"notice": ["Hm? What was that?", "Is somebody there?", "I saw something move."],
+		"noise": ["Did you hear that?", "What was that noise?", "Somebody's over there."],
+		"alert": ["There! The assassin!", "To arms! Intruder!", "Got you now!"],
+		"lost": ["Where did they go?", "They can't have gone far.", "Lost them. Blast."],
+		"calm": ["Must have been the wind.", "Nothing. Back to it.", "Rats. It's always rats."],
+		"body": ["A body! Search the area!", "Somebody's down! Find who did this!"],
+		"hurt": ["Argh!", "Gah!"],
+		"scream": ["Help! Murder!", "Guards! Guards!", "Don't hurt me, please!"],
+		"welcome": ["Evening. Enjoy the party.", "Keep to the ground floor, please."]
+	},
+
+	"barkVoices": ["guard_a", "guard_b"],
+	"screamVoices": ["guest", "lady", "hask", "steward", "pell"],
+
+	"scenes": {
+		"gossip_street": { "set": ["knows_sewer", "knows_side_door"], "lines": [
+			{ "who": "guard_a", "text": "Double shifts, and for what? So Hask can pour wine for his rich friends." },
+			{ "who": "guard_b", "text": "Careful. Sergeant Holt hears you, you'll be walking the storm tunnel all winter." },
+			{ "who": "guard_a", "text": "That old tunnel? I thought it was bricked up." },
+			{ "who": "guard_b", "text": "Was. The smugglers knocked through. Comes out right in Hask's cellar. And Holt still has the garden door key on his belt." }
+		] },
+		"gossip_hall": { "set": ["knows_winch", "knows_wine"], "lines": [
+			{ "who": "guard_b", "text": "I don't like standing under that chandelier. One winch, up on the gallery, rusted half through." },
+			{ "who": "guard_a", "text": "Tell that to his Honour. He gives every toast right beneath it." },
+			{ "who": "guard_b", "text": "Then off to the drawing room for his private decanter. Not a drop for us." }
+		] },
+		"gossip_smugglers": { "set": ["knows_tidestones"], "lines": [
+			{ "who": "guard_b", "text": "That stone keeps humming. I want it gone." },
+			{ "who": "guard_a", "text": "Hask's buyer pays double for anything strange. The stone, and the old woman's lens too." }
+		] },
+		"hask_toast": { "set": [], "lines": [
+			{ "who": "hask", "text": "Friends! To order, to profit, and to a harbour that finally knows its place!" }
+		] },
+		"hask_wine": { "set": [], "lines": [
+			{ "who": "hask", "text": "Ah. At last, a moment's peace, and a decent red." }
+		] },
+		"hask_poisoned": { "set": [], "lines": [
+			{ "who": "hask", "text": "That taste. What have you put in my..." }
+		] },
+		"hask_arrested": { "set": [], "lines": [
+			{ "who": "wren", "text": "Magistrate Hask, by the law you swore to uphold, you are under arrest." },
+			{ "who": "hask", "text": "This is an outrage! Do you know who I am?" },
+			{ "who": "wren", "text": "I do now. I read every page." }
+		] },
+		"hask_study": { "set": [], "lines": [
+			{ "who": "hask", "text": "Forty families for the spring ships. And sixty more by summer. Splendid." }
+		] }
+	},
+
+	"dialogues": {
+		"mara": {
+			"start": [
+				{ "needs": ["hask_dealt"], "goto": "done" },
+				{ "needs": ["briefed"], "goto": "again" },
+				{ "goto": "intro" }
+			],
+			"nodes": {
+				"intro": { "who": "mara", "text": "There you are. Quietly now. Hask's manor is at the far end of the street, lit up like a festival.", "next": "intro2" },
+				"intro2": { "who": "mara", "text": "He's signed away the whole harbour quarter. By spring our people will be chained to oars. It ends tonight.", "set": ["briefed"], "options": [
+					{ "text": "How do I get inside?", "goto": "ways" },
+					{ "text": "Does he have to die?", "goto": "mercy" },
+					{ "text": "Anything else I should know?", "goto": "tobias" },
+					{ "text": "I'm ready.", "goto": "bye" }
+				] },
+				"ways": { "who": "mara", "text": "Front gate, if you can find an invitation. The rooftops, if you trust your Blink. Or the old storm tunnel behind the docks, if you don't mind the smell.", "set": ["knows_sewer"], "options": [
+					{ "text": "Where would I get an invitation?", "goto": "invite" },
+					{ "text": "Does he have to die?", "goto": "mercy" },
+					{ "text": "Anything else I should know?", "goto": "tobias" },
+					{ "text": "I'm ready.", "goto": "bye" }
+				] },
+				"invite": { "who": "mara", "text": "Lord Pell is drowning his sorrows in the tavern instead of at the party. He'll have one. He always has one.", "set": ["knows_invitation"], "options": [
+					{ "text": "Does he have to die?", "goto": "mercy" },
+					{ "text": "Anything else I should know?", "goto": "tobias" },
+					{ "text": "I'm ready.", "goto": "bye" }
+				] },
+				"mercy": { "who": "mara", "text": "That's yours to decide. Captain Wren is at the party, and she is the last honest officer in the watch. Find Hask's ledger and she'll drag him off in irons. Or knock him out and carry him here. I know a very remote island.", "set": ["knows_ledger"], "options": [
+					{ "text": "How do I get inside?", "goto": "ways" },
+					{ "text": "Anything else I should know?", "goto": "tobias" },
+					{ "text": "I'm ready.", "goto": "bye" }
+				] },
+				"tobias": { "who": "mara", "text": "My brother Tobias. He printed the truth about Hask and they threw him in the watchhouse. If you can get him out, I won't forget it.", "set": ["knows_tobias"], "options": [
+					{ "text": "How do I get inside the manor?", "goto": "ways" },
+					{ "text": "Does Hask have to die?", "goto": "mercy" },
+					{ "text": "I'll find him.", "goto": "bye" }
+				] },
+				"bye": { "who": "mara", "text": "I'll keep the boat ready. Go like a shadow." },
+				"again": { "who": "mara", "text": "Still here. Still waiting. What do you need?", "options": [
+					{ "text": "Remind me how to get inside.", "goto": "ways" },
+					{ "text": "Does he have to die?", "goto": "mercy" },
+					{ "text": "Tell me about your brother.", "goto": "tobias", "not": ["tobias_freed"] },
+					{ "text": "Nothing.", "goto": "bye" }
+				] },
+				"done": { "who": "mara", "text": "It's done, then. The whole street is in an uproar. Shall we go?", "options": [
+					{ "text": "Get us out of here. (End the mission)", "goto": "leave" },
+					{ "text": "Not yet. I have unfinished business.", "goto": "bye" }
+				] },
+				"leave": { "who": "mara", "text": "Then we ride the tide. Hold on.", "set": ["mission_complete"] }
+			}
+		},
+
+		"quill": {
+			"start": [
+				{ "needs": ["lens_returned"], "goto": "friend" },
+				{ "needs": ["item_lens"], "goto": "lens" },
+				{ "needs": ["met_quill"], "goto": "again" },
+				{ "goto": "intro" }
+			],
+			"nodes": {
+				"intro": { "who": "quill", "text": "I smell salt and mischief. Come in, little shadow. Mother Quill does not call the watch.", "set": ["met_quill"], "options": [
+					{ "text": "I have business with Magistrate Hask.", "goto": "hask" },
+					{ "text": "What do you need?", "goto": "ask" },
+					{ "text": "Goodbye.", "goto": "bye" }
+				] },
+				"hask": { "who": "quill", "text": "Then you want my nightbell. Two drops in his wine and he sleeps until the world ends. But I don't give it away.", "options": [
+					{ "text": "Sell it to me. (60 coins)", "goto": "sold", "cost": 60, "not": ["item_poison"] },
+					{ "text": "What would you trade for it?", "goto": "ask" },
+					{ "text": "Goodbye.", "goto": "bye" }
+				] },
+				"ask": { "who": "quill", "text": "The smugglers across the way took my lens. Without it I am half blind. Bring it home, and the nightbell is yours, and something to make guards sleepy besides.", "set": ["knows_lens"], "options": [
+					{ "text": "I'll get it back.", "goto": "bye" },
+					{ "text": "I'd rather pay. (60 coins)", "goto": "sold", "cost": 60, "not": ["item_poison"] }
+				] },
+				"sold": { "who": "quill", "text": "Coin spends well enough. Careful with the cork.", "set": ["+coins:-60", "item_poison", "knows_wine"] },
+				"again": { "who": "quill", "text": "Back so soon? My lens is still in that warehouse. Its skylight is never latched, I hear.", "set": ["knows_lens"], "options": [
+					{ "text": "About that nightbell. (60 coins)", "goto": "sold", "cost": 60, "not": ["item_poison"] },
+					{ "text": "I'm working on it.", "goto": "bye" }
+				] },
+				"lens": { "who": "quill", "text": "My lens! Oh, I can see you properly now. You look tired. Here: the nightbell, and darts tipped with something gentler.", "set": ["lens_returned", "item_poison", "knows_wine", "+darts:6", "+mana_elixirs:2"] },
+				"friend": { "who": "quill", "text": "He keeps the decanter in his drawing room, north side of the great hall. He never shares. Such a lonely way to die." },
+				"bye": { "who": "quill", "text": "Mind the third step. It bites." }
+			}
+		},
+
+		"odd": {
+			"start": [{ "goto": "intro" }],
+			"nodes": {
+				"intro": { "who": "odd", "text": "Welcome to the Drowned Lantern. I don't know you, I never saw you, and what'll it be?", "options": [
+					{ "text": "Six crossbow bolts. (20 coins)", "goto": "bolts", "cost": 20 },
+					{ "text": "Six bullets. (30 coins)", "goto": "bullets", "cost": 30 },
+					{ "text": "A healing elixir. (25 coins)", "goto": "health", "cost": 25 },
+					{ "text": "Hear any rumours?", "goto": "rumour" },
+					{ "text": "Nothing.", "goto": "bye" }
+				] },
+				"bolts": { "who": "odd", "text": "For hunting, I'm sure.", "set": ["+coins:-20", "+bolts:6"], "next": "intro_more" },
+				"bullets": { "who": "odd", "text": "Loud things, those. The whole street will hear.", "set": ["+coins:-30", "+bullets:6"], "next": "intro_more" },
+				"health": { "who": "odd", "text": "Tastes like a wet dog. Works like a miracle.", "set": ["+coins:-25", "+health_elixirs:1"], "next": "intro_more" },
+				"intro_more": { "who": "odd", "text": "Anything else?", "options": [
+					{ "text": "Six crossbow bolts. (20 coins)", "goto": "bolts", "cost": 20 },
+					{ "text": "Six bullets. (30 coins)", "goto": "bullets", "cost": 30 },
+					{ "text": "A healing elixir. (25 coins)", "goto": "health", "cost": 25 },
+					{ "text": "That's all.", "goto": "bye" }
+				] },
+				"rumour": { "who": "odd", "text": "Lord Pell in the corner has an invitation to Hask's party and no intention of using it. And the watch hauled in a printer called Tobias. Sergeant Holt keeps the cell key on his belt.", "set": ["knows_invitation", "knows_tobias"], "next": "intro_more" },
+				"bye": { "who": "odd", "text": "Mind how you go. Out the back, if you please." }
+			}
+		},
+
+		"pell": {
+			"start": [
+				{ "needs": ["item_invitation"], "goto": "after" },
+				{ "goto": "intro" }
+			],
+			"nodes": {
+				"intro": { "who": "pell", "text": "Hask's party. Pah. The man serves fish. To me! I am allergic to fish, and to Hask.", "options": [
+					{ "text": "Then you won't need your invitation.", "goto": "why" },
+					{ "text": "I'll buy it from you. (40 coins)", "goto": "sold", "cost": 40 },
+					{ "text": "Leave him be.", "goto": "bye" }
+				] },
+				"why": { "who": "pell", "text": "And why should I hand it to a stranger with a sword?", "options": [
+					{ "text": "Because I'm going to ruin his evening.", "goto": "gift" },
+					{ "text": "Because I asked nicely. (40 coins)", "goto": "sold", "cost": 40 },
+					{ "text": "Keep it.", "goto": "bye" }
+				] },
+				"gift": { "who": "pell", "text": "Ruin it? Oh, my dear friend. Take it. Take it, with my compliments. And spill something on his carpet.", "set": ["item_invitation", "knows_invitation"] },
+				"sold": { "who": "pell", "text": "Forty! That's another two bottles. Show it to the steward at the gate and behave yourself.", "set": ["+coins:-40", "item_invitation", "knows_invitation"] },
+				"after": { "who": "pell", "text": "Has he cried yet? Do tell me when he cries." },
+				"bye": { "who": "pell", "text": "Barkeep! The room is spinning again. Make it stop, or bring me more." }
+			}
+		},
+
+		"tobias": {
+			"start": [
+				{ "needs": ["tobias_freed"], "goto": "free" },
+				{ "goto": "cell" }
+			],
+			"nodes": {
+				"cell": { "who": "tobias", "text": "You're no watchman. Did Mara send you? Sergeant Holt has the key, the one with the tall cap. Please hurry.", "set": ["knows_tobias"] },
+				"free": { "who": "tobias", "text": "Free air! Listen. I printed Hask's letters. The ledger is in his study safe, and the numbers are four, nine, six, one. Finish him any way you like.", "set": ["safe_code", "knows_ledger", "tobias_thanked"] }
+			}
+		},
+
+		"steward": {
+			"start": [
+				{ "needs": ["cover_blown"], "goto": "blown" },
+				{ "needs": ["welcome"], "goto": "enjoy" },
+				{ "needs": ["item_invitation"], "goto": "show" },
+				{ "goto": "refuse" }
+			],
+			"nodes": {
+				"refuse": { "who": "steward", "text": "Good evening. Invitation, please. No? Then I must ask you to leave before I call the guards.", "set": ["knows_invitation"] },
+				"show": { "who": "steward", "text": "Invitation, please.", "options": [
+					{ "text": "Here. Lord Pell sends his regards.", "goto": "welcome" },
+					{ "text": "I'll come back.", "goto": "enjoy_later" }
+				] },
+				"welcome": { "who": "steward", "text": "Very good. The party is on the ground floor. Upstairs is private, and the guards are quite strict about it.", "set": ["welcome"] },
+				"enjoy": { "who": "steward", "text": "The great hall is straight ahead. Do enjoy yourself." },
+				"enjoy_later": { "who": "steward", "text": "As you wish." },
+				"blown": { "who": "steward", "text": "You! Keep away from me!" }
+			}
+		},
+
+		"wren": {
+			"start": [
+				{ "needs": ["hask_exposed"], "goto": "after" },
+				{ "needs": ["hask_dealt"], "goto": "late" },
+				{ "needs": ["has_ledger"], "goto": "ledger" },
+				{ "goto": "intro" }
+			],
+			"nodes": {
+				"intro": { "who": "wren", "text": "I know who you are. I also know what Hask is. But I can't arrest a magistrate on a feeling. Bring me proof.", "set": ["knows_ledger"], "options": [
+					{ "text": "Where would he keep it?", "goto": "where" },
+					{ "text": "You'll have it.", "goto": "bye" }
+				] },
+				"where": { "who": "wren", "text": "In the study, upstairs. There's a safe. He writes everything down in his diary by the bed, the vain old toad.", "next": "bye" },
+				"ledger": { "who": "wren", "text": "Names. Prices. Children, too. He signed every page.", "options": [
+					{ "text": "Is it enough?", "goto": "arrest" },
+					{ "text": "Wait. I'm not finished with him.", "goto": "bye" }
+				] },
+				"arrest": { "who": "wren", "text": "It's enough to bury him. Leave him to me, and go before my men remember your face.", "set": ["hask_exposed"] },
+				"late": { "who": "wren", "text": "I had hoped to see him in court. Go. I'll look the other way, once." },
+				"after": { "who": "wren", "text": "The harbour will hear about this. All of it." },
+				"bye": { "who": "wren", "text": "Quietly. Half of these guards are his." }
+			}
+		},
+
+		"lady": {
+			"start": [{ "goto": "intro" }],
+			"nodes": {
+				"intro": { "who": "lady", "text": "Oh, a mask! How daring. Have you seen the dreadful chandelier? I refuse to stand under it.", "options": [
+					{ "text": "Why? What's wrong with it?", "goto": "winch" },
+					{ "text": "What do you make of our host?", "goto": "host" },
+					{ "text": "Excuse me.", "goto": "bye" }
+				] },
+				"winch": { "who": "lady", "text": "It drops plaster in the punch! There's a winch on the gallery that groans whenever he gives a toast. Right below it, every time.", "set": ["knows_winch"] },
+				"host": { "who": "lady", "text": "He toasts us, then hides in the drawing room with the good wine. He thinks nobody has noticed. Everybody has noticed.", "set": ["knows_wine"] },
+				"bye": { "who": "lady", "text": "Do come back if it falls on someone." }
+			}
+		},
+
+		"guest": {
+			"start": [{ "goto": "intro" }],
+			"nodes": {
+				"intro": { "who": "guest", "text": "They say Hask sleeps with a singing stone beside his bed. Upstairs, at the back. I'd call it nonsense, but I heard it.", "set": ["knows_tidestones"] }
+			}
+		}
+	},
+
+	"endings": {
+		"low": "The watch talks of a ghost who came and went, and left almost everyone breathing. The harbour sleeps soundly for the first time in years.",
+		"high": "They are still counting the dead at dawn. The harbour is free tonight, but every window is barred, and nobody says your name aloud."
+	}
+}

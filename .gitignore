@@ -1,0 +1,13 @@
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+*.sln
+*.slnx
+*.suo
+
+# Epic's files: Tools/get_epic_content.ps1 copies them from your Unreal install
+/Content/Characters/
+/Content/LevelPrototyping/
