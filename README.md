@@ -35,7 +35,11 @@ Magistrate Hask is selling the harbour quarter to the press gangs, and tonight h
 
 Directed by me. Code and assets built with [Claude Code](https://claude.com/claude-code). Character models are Epic's Unreal mannequins, and the voices are Windows text-to-speech.
 
-## Run it
+## Play it
+
+**[Download Nightveil for Windows](https://github.com/Uncrustable125/Nightveil/releases/latest)**, extract the zip, and run `Nightveil.exe`. You don't need Unreal.
+
+## Open the project
 
 1. Install Unreal Engine **5.9** and Visual Studio with the **Game development with C++** workload.
 2. Clone this project into a short folder path.
