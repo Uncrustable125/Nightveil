@@ -313,7 +313,7 @@ def street():
     a = guard("Guard_Gossip_A", (-150, -230, 0), 90, voice_id="guard_a")
     b = guard("Guard_Gossip_B", (-150, -90, 0), -90, voice_id="guard_b")
     overheard("gossip_street", (-150, -160, 100), [a, b], 1100.0)
-    guard("Guard_Street_West", (-1200, 100, 0), 180, ((-1900, 150, 0), (-700, 100, 0)))
+    guard("Guard_Street_West", (-900, 100, 0), 0, ((-600, 100, 0), (-1150, 150, 0)))  # Stays out of sight of the docks, where the player reads the intro.
     guard("Guard_Street_East", (900, 100, 0), 0, ((1600, 50, 0), (300, 200, 0)))
     guard("Guard_Rooftop", (1900, -600, 620), 180, ((1300, -600, 620), (2200, -1000, 620)), carried_items=["+bolts:3"], carried_label="3 bolts")
     checkpoint("Street", -1440, 200, 0, 0)

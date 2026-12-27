@@ -649,6 +649,7 @@ void ANightveilGuard::EnterCombat(bool bAlertOthers)
 	if (UNightveilMission* Mission = UNightveilMission::Get(this); Mission && bArmed)
 	{
 		Mission->NoteSpotted();
+		UE_LOG(LogNightveil, Log, TEXT("%s spotted the player from %s"), *GetName(), *GetActorLocation().ToCompactString());
 	}
 	if (bAlertOthers)
 	{

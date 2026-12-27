@@ -331,6 +331,16 @@ bool FMissionStealth::RunTest(const FString&)
 	FSteps S = MakeShared<TArray<FStep>>();
 	static TWeakObjectPtr<ANightveilGuard> G;
 	Fresh(S);
+	// A minute each at two spots on the docks, first where the game starts and then beside Mara: nobody may notice.
+	static float DocksUntil;
+	for (const float X : { -3450.f, -3290.f })
+	{
+		S->Add({ TEXT("the docks are safe"), [X] { Stand(X, 20, 0); Speed(5.f); DocksUntil = World()->GetTimeSeconds() + 60.f; }, []
+		{
+			return World()->GetTimeSeconds() > DocksUntil && !Player()->IsDead() && Mission()->GetTimesSpotted() == 0;
+		}, 70.f });
+	}
+	S->Add({ TEXT("normal speed"), [] { Speed(1.f); }, nullptr, 0.1f });
 	S->Add({ TEXT("overhear the street guards"), [] { Stand(-150, -640, 520, 90); Player()->ToggleSneak(); }, [] { return Fact(TEXT("knows_side_door")); }, 45.f });
 	S->Add({ TEXT("guards leave an invited guest alone"), [] { Know({ TEXT("welcome") }); Stand(4250, -340, 2, 0); }, nullptr, 3.f });
 	S->Add({ TEXT("still calm after three seconds"), nullptr, [] { return Player()->IsTolerated() && Person(TEXT("Guard_Hall_A"))->IsCalm() && Person(TEXT("Guard_Hall_B"))->IsCalm(); }, 0.2f });
