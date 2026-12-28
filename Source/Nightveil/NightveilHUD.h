@@ -35,7 +35,10 @@ private:
 	void DrawJournal(const ANightveilCharacter& Player, const UNightveilMission& Mission);
 	void DrawResults(const UNightveilMission& Mission);
 	void DrawHelp();
+	void DrawMenu(ANightveilCharacter& Player);
 
 	/** Screen height relative to 1080p. */
 	float S = 1.f;
+	/** The mouse only takes over the menu when it moves. */
+	FVector2D LastMouse = FVector2D(-1.0, -1.0);
 };

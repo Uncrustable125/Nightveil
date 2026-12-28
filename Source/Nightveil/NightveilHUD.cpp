@@ -86,7 +86,7 @@ void ANightveilHUD::Panel(float X, float Y, float W, float H)
 void ANightveilHUD::DrawHUD()
 {
 	Super::DrawHUD();
-	const ANightveilCharacter* Player = Cast<ANightveilCharacter>(GetOwningPawn());
+	ANightveilCharacter* Player = Cast<ANightveilCharacter>(GetOwningPawn());
 	if (!Player || !Canvas)
 	{
 		return;
@@ -94,6 +94,11 @@ void ANightveilHUD::DrawHUD()
 	S = Canvas->ClipY / 1080.f;
 	const UNightveilMission* Mission = UNightveilMission::Get(this);
 
+	if (Player->IsMenuOpen())
+	{
+		DrawMenu(*Player);
+		return;
+	}
 	if (Player->GetHurtFlash() > 0.f)
 	{
 		DrawRect(FLinearColor(0.5f, 0.f, 0.f, Player->GetHurtFlash() * 0.35f), 0.f, 0.f, Canvas->ClipX, Canvas->ClipY);
@@ -425,7 +430,47 @@ void ANightveilHUD::DrawResults(const UNightveilMission& Mission)
 	{
 		Centered(TEXT("Ghost: never spotted"), Gold, Y + 50.f * S, 1.5f * S);
 	}
-	Centered(TEXT("[Enter] Play again"), Paper, Canvas->ClipY * 0.9f, 1.4f * S);
+	Centered(TEXT("[Enter] Play again   [Esc] Menu"), Paper, Canvas->ClipY * 0.9f, 1.4f * S);
+}
+
+void ANightveilHUD::DrawMenu(ANightveilCharacter& Player)
+{
+	const TArray<FString>& Items = ANightveilCharacter::GetMenuItems();
+	DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.6f), 0.f, 0.f, Canvas->ClipX, Canvas->ClipY);
+	const float RowHeight = 64.f * S;
+	const float W = 620.f * S, H = 130.f * S + Items.Num() * RowHeight + 60.f * S;
+	const float X = (Canvas->ClipX - W) * 0.5f, Y = (Canvas->ClipY - H) * 0.4f;
+	Panel(X, Y, W, H);
+	Centered(TEXT("PAUSED"), Gold, Y + 34.f * S, 2.2f * S);
+
+	const float Top = Y + 120.f * S;
+	FVector2D Mouse;
+	const APlayerController* PC = GetOwningPlayerController();
+	const bool bMouse = PC && PC->GetMousePosition(Mouse.X, Mouse.Y);
+	const int32 Under = bMouse && Mouse.X > X && Mouse.X < X + W && Mouse.Y >= Top ? FMath::FloorToInt32((Mouse.Y - Top) / RowHeight) : INDEX_NONE;
+	Player.SetMenuHovered(Items.IsValidIndex(Under) && Under == Player.GetMenuIndex());
+	if (bMouse && !Mouse.Equals(LastMouse, 1.0))
+	{
+		LastMouse = Mouse;
+		if (Items.IsValidIndex(Under))
+		{
+			Player.SelectMenuItem(Under);
+			Player.SetMenuHovered(true);
+		}
+	}
+
+	for (int32 i = 0; i < Items.Num(); ++i)
+	{
+		const bool bSelected = i == Player.GetMenuIndex();
+		const float Row = Top + i * RowHeight;
+		if (bSelected)
+		{
+			DrawRect(FLinearColor(0.55f, 0.38f, 0.12f, 0.75f), X + 30.f * S, Row, W - 60.f * S, RowHeight - 10.f * S);
+		}
+		Centered(bSelected && Player.IsMenuAsking() ? Items[i] + TEXT("? Progress will be lost. Press again") : Items[i], bSelected ? Paper : Dim, Row + 12.f * S, 1.3f * S);
+	}
+	Centered(TEXT("Up and down to choose, Enter or click to pick"), Dim, Y + H - 44.f * S, 1.f * S);
+	DrawHelp();
 }
 
 void ANightveilHUD::DrawHelp()
@@ -434,7 +479,7 @@ void ANightveilHUD::DrawHelp()
 		TEXT("WASD move   Shift sprint   C sneak (sprinting: slide)   Space jump / climb   Q E lean"),
 		TEXT("LMB sword   Ctrl block (time it to parry)   F talk, use, take   F from behind: choke"),
 		TEXT("RMB use left hand   hold Tab: gear wheel   1 to 6: quick pick   V dark vision"),
-		TEXT("J journal and powers   R health elixir   T mana elixir   H hide help")
+		TEXT("J journal and powers   R health elixir   T mana elixir   H hide help   Esc menu")
 	};
 	for (int32 i = 0; i < UE_ARRAY_COUNT(Lines); ++i)
 	{

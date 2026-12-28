@@ -272,7 +272,7 @@ void ANightveilCharacter::CastWindBlast()
 bool ANightveilCharacter::IsInputBlocked() const
 {
 	const UNightveilMission* Mission = UNightveilMission::Get(this);
-	return bJournalOpen || (Mission && (Mission->InDialogue() || Mission->IsReading() || Mission->IsComplete()));
+	return bJournalOpen || bMenuOpen || MenuCooldown > 0.f || (Mission && (Mission->InDialogue() || Mission->IsReading() || Mission->IsComplete()));
 }
 
 void ANightveilCharacter::UpdateFocus()
@@ -318,7 +318,7 @@ FString ANightveilCharacter::GetFocusPrompt() const
 void ANightveilCharacter::PressInteract()
 {
 	UNightveilMission* Mission = UNightveilMission::Get(this);
-	if (IsDead() || bWheelOpen)
+	if (IsDead() || bWheelOpen || bMenuOpen || MenuCooldown > 0.f)
 	{
 		return;
 	}
@@ -363,6 +363,10 @@ void ANightveilCharacter::ToggleJournal()
 void ANightveilCharacter::Confirm()
 {
 	UNightveilMission* Mission = UNightveilMission::Get(this);
+	if (bMenuOpen || MenuCooldown > 0.f)
+	{
+		return;
+	}
 	if (Mission && Mission->IsComplete() && !Mission->InDialogue())
 	{
 		UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)));

@@ -258,6 +258,19 @@ void ANightveilCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 	Button(TEXT("IA_DarkVision"), { EKeys::V, EKeys::Gamepad_DPad_Up }, [this] { ToggleDarkVision(); });
 	Button(TEXT("IA_Help"), { EKeys::H }, [this] { bShowHelp = !bShowHelp; });
 
+	// The pause menu shares keys with the game, and has to work while everything else is stopped.
+	auto MenuButton = [&](const TCHAR* Name, std::initializer_list<FKey> Keys, TFunction<void()> Pressed)
+	{
+		Button(Name, Keys, Pressed);
+		InputActions[Name]->bTriggerWhenPaused = true;
+		InputActions[Name]->bConsumeInput = false;
+	};
+	MenuButton(TEXT("IA_Menu"), { EKeys::Escape, EKeys::P, EKeys::Gamepad_Special_Right }, [this] { ToggleMenu(); });
+	MenuButton(TEXT("IA_MenuUp"), { EKeys::W, EKeys::Up, EKeys::Gamepad_DPad_Up, EKeys::Gamepad_LeftStick_Up }, [this] { SelectMenuItem(MenuIndex - 1); });
+	MenuButton(TEXT("IA_MenuDown"), { EKeys::S, EKeys::Down, EKeys::Gamepad_DPad_Down, EKeys::Gamepad_LeftStick_Down }, [this] { SelectMenuItem(MenuIndex + 1); });
+	MenuButton(TEXT("IA_MenuPick"), { EKeys::Enter, EKeys::SpaceBar, EKeys::F, EKeys::Gamepad_FaceButton_Bottom }, [this] { PickMenuItem(); });
+	MenuButton(TEXT("IA_MenuClick"), { EKeys::LeftMouseButton }, [this] { if (bMenuHovered) { PickMenuItem(); } });
+
 	if (const APlayerController* PC = Cast<APlayerController>(GetController()))
 	{
 		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
@@ -624,6 +637,7 @@ void ANightveilCharacter::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 
 	TimeAlive += DeltaSeconds;
+	MenuCooldown = FMath::Max(0.f, MenuCooldown - DeltaSeconds);
 	HurtFlash = FMath::Max(0.f, HurtFlash - DeltaSeconds * 1.6f);
 	BlockTime += DeltaSeconds;
 	BusyLeft = FMath::Max(0.f, BusyLeft - DeltaSeconds);

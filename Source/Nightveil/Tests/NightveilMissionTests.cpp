@@ -249,8 +249,67 @@ bool FMissionStory::RunTest(const FString&)
 	S->Add({ TEXT("a tidestone awakens a power"), [] { Press(EKeys::One); Press(EKeys::Four); }, [] { return Player()->HasUpgrade(0) && Player()->HasUpgrade(3) && Player()->GetSupply(TEXT("tidestones")) == 1 && Player()->MaxHealth == 150.f; }, 1.f });
 	S->Add({ TEXT("J closes it"), [] { Press(EKeys::J); }, [] { return !Player()->IsJournalOpen(); }, 1.f });
 
+	// Pause menu. Each key is held for a moment, as a person would.
+	static double PausedAt;
+	auto Hold = [S](const TCHAR* Name, FKey K, TFunction<bool()> Result)
+	{
+		S->Add({ Name, [K] { Key(K, IE_Pressed); }, Result, 1.f });
+		S->Add({ TEXT("let go"), [K] { Key(K, IE_Released); }, nullptr, 0.3f });
+	};
+	Hold(TEXT("Esc pauses"), EKeys::Escape, [] { PausedAt = World()->GetTimeSeconds(); return Player()->IsMenuOpen() && World()->IsPaused(); });
+	S->Add({ TEXT("wait"), nullptr, nullptr, 0.5f });
+	S->Add({ TEXT("the world stands still"), nullptr, [] { return World()->GetTimeSeconds() == PausedAt; }, 0.2f });
+	Hold(TEXT("Esc resumes"), EKeys::Escape, [] { return !Player()->IsMenuOpen() && !World()->IsPaused(); });
+	Hold(TEXT("P pauses"), EKeys::P, [] { return Player()->IsMenuOpen(); });
+	Hold(TEXT("down to Restart"), EKeys::S, [] { return Player()->GetMenuIndex() == 1; });
+	Hold(TEXT("down to Quit"), EKeys::Down, [] { return Player()->GetMenuIndex() == 2; });
+	Hold(TEXT("Quit asks first"), EKeys::Enter, [] { return Player()->IsMenuAsking() && Player()->IsMenuOpen(); });
+	Hold(TEXT("moving away cancels"), EKeys::W, [] { return Player()->GetMenuIndex() == 1 && !Player()->IsMenuAsking(); });
+	Hold(TEXT("up to Resume"), EKeys::Up, [] { return Player()->GetMenuIndex() == 0; });
+	S->Add({ TEXT("Space resumes"), [] { Key(EKeys::SpaceBar, IE_Pressed); }, [] { return !World()->IsPaused(); }, 1.f });
+	S->Add({ TEXT("wait"), nullptr, nullptr, 0.1f });
+	S->Add({ TEXT("without also jumping"), nullptr, [] { return Player()->GetCharacterMovement()->IsMovingOnGround(); }, 0.1f });
+	S->Add({ TEXT("let go"), [] { Key(EKeys::SpaceBar, IE_Released); }, nullptr, 0.3f });
+	S->Add({ TEXT("Space jumps again"), [] { Press(EKeys::SpaceBar); }, [] { return Player()->GetCharacterMovement()->IsFalling(); }, 1.f });
+	S->Add({ TEXT("land"), nullptr, [] { return Player()->GetCharacterMovement()->IsMovingOnGround(); }, 3.f });
+
 	Use(S, TEXT("read the diary"), FVector(5400, -600, 420), [] { return Named(TEXT("Read Hask's diary")); }, [] { return Mission()->IsReading(); });
 	S->Add({ TEXT("F closes a note"), [] { Press(EKeys::F); }, [] { return !Mission()->IsReading(); }, 1.f });
+
+	// Letting go of a key while paused must not leave it stuck down afterwards.
+	S->Add({ TEXT("hold block"), [] { Key(EKeys::LeftControl, IE_Pressed); }, [] { return Player()->IsBlocking(); }, 1.f });
+	S->Add({ TEXT("pause while blocking"), [] { Press(EKeys::Escape); }, [] { return Player()->IsMenuOpen(); }, 1.f });
+	S->Add({ TEXT("let go of block"), [] { Key(EKeys::LeftControl, IE_Released); }, nullptr, 0.3f });
+	S->Add({ TEXT("resume with block up"), [] { Press(EKeys::Escape); }, [] { return !World()->IsPaused(); }, 1.f });
+	S->Add({ TEXT("block is not stuck"), nullptr, [] { return !Player()->IsBlocking(); }, 0.5f });
+
+	// Mouse: a click on nothing does nothing, a click on Resume resumes without swinging the sword.
+	static auto PointAt = [](double X, double Y)
+	{
+		int32 W = 0, H = 0;
+		APlayerController* PC = Cast<APlayerController>(Player()->GetController());
+		PC->GetViewportSize(W, H);
+		const double Scale = H / 1080.0;
+		// Matches NightveilHUD::DrawMenu.
+		PC->SetMouseLocation(FMath::RoundToInt32(W * 0.5 + X * Scale), FMath::RoundToInt32((H - 382.0 * Scale) * 0.4 + Y * Scale));
+	};
+	S->Add({ TEXT("open for the mouse"), [] { Player()->ToggleMenu(); }, nullptr, 0.3f });
+	S->Add({ TEXT("point at Quit"), [] { PointAt(0, 120 + 64 * 2.4); }, [] { return Player()->GetMenuIndex() == 2; }, 1.f });
+	S->Add({ TEXT("point at nothing and click"), [] { PointAt(-500, 200); }, nullptr, 0.3f });
+	S->Add({ TEXT("click"), [] { Press(EKeys::LeftMouseButton); }, nullptr, 0.3f });
+	S->Add({ TEXT("a stray click does nothing"), nullptr, [] { return Player()->IsMenuOpen() && !Player()->IsMenuAsking(); }, 0.1f });
+	S->Add({ TEXT("point at Resume"), [] { PointAt(0, 120 + 64 * 0.4); }, [] { return Player()->GetMenuIndex() == 0; }, 1.f });
+	S->Add({ TEXT("breath"), nullptr, nullptr, 0.2f });
+	S->Add({ TEXT("click resumes"), [] { Press(EKeys::LeftMouseButton); }, [] { return !World()->IsPaused(); }, 1.f });
+	S->Add({ TEXT("breath"), nullptr, nullptr, 0.4f });
+
+	// Restart from the pause menu, with the mouse left alone.
+	S->Add({ TEXT("open the menu"), [] { Know({ TEXT("stale") }); Player()->ToggleMenu(); Player()->SelectMenuItem(1); Press(EKeys::Enter); }, [] { return Player()->IsMenuAsking(); }, 1.f });
+	S->Add({ TEXT("breath"), nullptr, nullptr, 0.2f });
+	S->Add({ TEXT("Restart starts the mission over"), [] { Press(EKeys::Enter); }, []
+	{
+		return Player() && Mission() && Mission()->IsRunning() && !Fact(TEXT("stale")) && !Fact(TEXT("briefed")) && !World()->IsPaused() && !Player()->IsMenuOpen();
+	}, 30.f });
 	ADD_LATENT_AUTOMATION_COMMAND(FRunSteps(this, S));
 	return true;
 }
@@ -451,6 +510,8 @@ bool FMissionGallery::RunTest(const FString&)
 	Pose(TEXT("33_guard_face"), [] { const ANightveilGuard* H = Person(TEXT("Guard_Hall_A")); const FVector At = H->GetActorLocation() + FVector(-160, 60, 0); Player()->SetActorLocation(At); LookAt(H); }, 0.6f);
 	Pose(TEXT("34_carry"), [] { Person(TEXT("Guard_Hall_A"))->TakeDown(false, FVector::ZeroVector); Player()->Carry(Person(TEXT("Guard_Hall_A"))); }, 0.8f);
 	S->Add({ TEXT("drop"), [] { Player()->DropCarried(); }, nullptr, 0.2f });
+	Pose(TEXT("36_pause"), [] { Stand(-2050, 60, 0, 0, 2); Player()->ToggleMenu(); Player()->SelectMenuItem(2); }, 0.5f);
+	S->Add({ TEXT("resume"), [] { Player()->CloseMenu(); }, nullptr, 0.3f });
 	Pose(TEXT("35_results"), [] { Know({ TEXT("hask_exposed"), TEXT("mission_complete") }); }, 1.f);
 	ADD_LATENT_AUTOMATION_COMMAND(FRunSteps(this, S));
 	return true;

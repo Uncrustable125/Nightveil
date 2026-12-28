@@ -65,6 +65,7 @@ Directed by me. Code and assets built with [Claude Code](https://claude.com/clau
 | Dark vision | V | D-pad up |
 | Health elixir, mana elixir | R, T | - |
 | Journal and power upgrades | J | Back |
+| Pause menu: resume, restart, quit | Esc or P | Start |
 | Show or hide help | H | - |
 
 More for developers: [project guide](Docs/DEVELOPMENT.md)

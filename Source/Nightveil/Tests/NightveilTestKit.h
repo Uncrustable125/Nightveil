@@ -129,7 +129,9 @@ namespace NightveilTest
 				return true;
 			}
 			FStep& Step = (*Steps)[Index];
-			const double Now = World()->GetTimeSeconds();
+			// Game time, or real time while the game is paused.
+			Clock += World()->IsPaused() ? FApp::GetDeltaTime() : World()->GetDeltaSeconds();
+			const double Now = Clock;
 			if (!bBegun)
 			{
 				bBegun = true;
@@ -159,6 +161,7 @@ namespace NightveilTest
 		FAutomationTestBase* Test;
 		FSteps Steps;
 		int32 Index = 0;
+		double Clock = 0.0;
 		double Started = 0.0;
 		double Created = FPlatformTime::Seconds();
 		bool bBegun = false;

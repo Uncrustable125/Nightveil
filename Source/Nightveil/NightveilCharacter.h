@@ -98,6 +98,19 @@ public:
 	void PressNumber(int32 Number);
 	void PressInteract();
 	void ToggleJournal();
+
+	/** Pauses the game and shows Resume, Restart and Quit. */
+	void ToggleMenu();
+	void CloseMenu();
+	void SelectMenuItem(int32 Index);
+	void PickMenuItem();
+	void SetMenuHovered(bool bHovered) { bMenuHovered = bHovered; }
+	bool IsMenuOpen() const { return bMenuOpen; }
+	int32 GetMenuIndex() const { return MenuIndex; }
+	/** Restart and Quit ask once before they act. */
+	bool IsMenuAsking() const { return bMenuAsking; }
+	static const TArray<FString>& GetMenuItems();
+
 	void Confirm();
 	void DrinkElixir(bool bMana);
 	bool BuyUpgrade(int32 Index);
@@ -261,6 +274,11 @@ private:
 	float CoverCheckIn = 0.f;
 	bool bWheelOpen = false;
 	bool bJournalOpen = false;
+	bool bMenuOpen = false;
+	bool bMenuAsking = false;
+	bool bMenuHovered = false;
+	int32 MenuIndex = 0;
+	float MenuCooldown = 0.f;
 	bool bInPublic = false;
 	bool bInGuestArea = false;
 	bool bWantsSprint = false;
